@@ -106,6 +106,7 @@ opsboard/
 │   └── .env.example
 ├── docs/
 │   ├── EXPLAINER.md          # Component, schema & design walkthrough
+│   ├── demo/                 # Walkthrough demo video (opsboard-demo.webm)
 │   └── screenshots/          # Application screenshots
 ├── package.json              # Root workspace convenience scripts
 └── README.md
@@ -202,6 +203,8 @@ Open `http://localhost:5173` in your browser.
 ---
 
 ## Screenshots & Demonstration
+
+- **Demo Walkthrough Video:** [Watch / Download OpsBoard Demo (`docs/demo/opsboard-demo.webm`)](docs/demo/opsboard-demo.webm) *(1.9 MB live walkthrough covering sign-in, KPI dashboard, filtering, creating a work item, adding an operational note, and marking it resolved)*
 
 ### 1. Sign-In & Demo Quick-Fill
 ![OpsBoard Login](docs/screenshots/01-login.png)
