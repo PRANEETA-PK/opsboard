@@ -104,6 +104,10 @@ opsboard/
 │   ├── tests/
 │   │   └── api.test.js       # End-to-end API + MongoDB integration suite
 │   └── .env.example
+├── docs/
+│   ├── EXPLAINER.md          # Component, schema & design walkthrough
+│   └── screenshots/          # Application screenshots
+├── package.json              # Root workspace convenience scripts
 └── README.md
 ```
 
@@ -199,7 +203,19 @@ Open `http://localhost:5173` in your browser.
 
 ## Screenshots & Demonstration
 
-> _Add screenshots or a short screen recording link of the login page, dashboard KPI view, and work item detail modal after launching the app locally._
+### 1. Sign-In & Demo Quick-Fill
+![OpsBoard Login](docs/screenshots/01-login.png)
+
+### 2. Operational KPI Dashboard & Work Item Feed
+![OpsBoard Dashboard](docs/screenshots/02-dashboard.png)
+
+### 3. Item Details, Workflow Status & Resolution Notes
+![OpsBoard Item Details](docs/screenshots/03-item-details.png)
+
+### 4. Create / Edit Work Item Modal
+![OpsBoard Create Modal](docs/screenshots/04-create-modal.png)
+
+> For a component-by-component architecture and design walkthrough, see [`docs/EXPLAINER.md`](docs/EXPLAINER.md).
 
 ---
 
