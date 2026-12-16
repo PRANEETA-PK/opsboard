@@ -34,7 +34,8 @@ function applyStatusTransition(workItem, nextStatus) {
  * Verifies the user is either the item creator or a team lead.
  */
 function ensureCanModifyItem(workItem, user) {
-  const isOwner = workItem.createdBy.toString() === user._id.toString();
+  const creatorId = workItem.createdBy?._id || workItem.createdBy;
+  const isOwner = String(creatorId) === String(user._id);
   const isLead = user.role === 'lead';
   if (!isOwner && !isLead) {
     throw new AppError('Only the item creator or a team lead can modify or delete this item.', 403);

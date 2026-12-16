@@ -106,6 +106,30 @@ describe('OpsBoard REST API & MongoDB Integration', () => {
       .send({ title: 'Unauthorized edit attempt' });
     assert.equal(forbiddenEdit.status, 403);
 
+    const engOwnCreate = await request(app)
+      .post('/api/work-items')
+      .set('Authorization', `Bearer ${engToken}`)
+      .send({
+        title: 'Engineer owned task',
+        description: 'Verify engineer creator can update and delete their own item.',
+        type: 'task',
+        priority: 'low',
+      });
+    assert.equal(engOwnCreate.status, 201);
+    const engOwnId = engOwnCreate.body.data.item._id;
+
+    const engOwnEdit = await request(app)
+      .put(`/api/work-items/${engOwnId}`)
+      .set('Authorization', `Bearer ${engToken}`)
+      .send({ title: 'Engineer updated own task' });
+    assert.equal(engOwnEdit.status, 200);
+    assert.equal(engOwnEdit.body.data.item.title, 'Engineer updated own task');
+
+    const engOwnDelete = await request(app)
+      .delete(`/api/work-items/${engOwnId}`)
+      .set('Authorization', `Bearer ${engToken}`);
+    assert.equal(engOwnDelete.status, 200);
+
     const resolveRes = await request(app)
       .patch(`/api/work-items/${itemId}/status`)
       .set('Authorization', `Bearer ${engToken}`)

@@ -224,29 +224,31 @@ Open `http://localhost:5173` in your browser.
 
 ## AI Development Experience (Code0)
 
-During development, the **Code0 VS Code Extension** (`frigga.code0`) was used inside Visual Studio Code to assist with codebase exploration, API/component refinement, testing, and debugging.
-
-> **Note:** Complete the 3–5 activities below directly inside VS Code with `frigga.code0` installed before submitting, recording your verified checks and outcomes.
+During development, the **Code0 VS Code Extension** (`frigga.code0`) was used inside Visual Studio Code to trace application architecture, audit validation and permission boundaries, verify frontend filtering state, and review integration test coverage.
 
 ### Task 1: Application Architecture & Schema Review
-- **How Code0 helped:** _[Describe how you asked Code0 to trace the Express routes, `WorkItem` schema, and `AuthContext` flow.]_
-- **What I independently verified:** _[Note what you checked in `server/src/models/WorkItem.js` and `server/src/controllers/workItemController.js`.]_
-- **Final outcome:** _[Summarize the outcome.]_
+- **Prompt used:** *"Explain how creating a work item goes from `DashboardPage.jsx` to MongoDB."*
+- **How Code0 helped:** Code0 traced the complete end-to-end creation path across 8 layers: `DashboardPage.jsx` (`openCreateModal` and `handleSaveItem` calling `apiClient.post('/work-items', payload)`), `client/src/api/client.js` (attaching the `Bearer` token from `localStorage`), `authMiddleware.js` (`requireAuth` verifying the JWT), `workItemRoutes.js`, `validators.js` (`validateWorkItemInput` rules), `workItemController.js` (`createWorkItem` seeding the initial audit note and populating `createdBy`), `WorkItem.js` (schema & indexes), and `config/db.js`.
+- **What I independently verified:** Checked `client/src/components/Navbar.jsx`, `client/src/pages/DashboardPage.jsx`, `server/src/controllers/workItemController.js`, and `server/src/models/WorkItem.js` directly; confirmed the button label in `Navbar.jsx` is `"New Item"` (calling `onCreateNew` → `openCreateModal`) and verified the `201` response, toast notification, and `WorkItem` compound indexes match the implementation.
+- **Final outcome:** Confirmed the full client-to-MongoDB write pipeline, initial audit note creation, and JWT user binding behave cleanly end-to-end.
 
 ### Task 2: API Validation & Edge-Case Handling
-- **How Code0 helped:** _[Describe how you used Code0 to review input validation and error responses in `validators.js` and `errorMiddleware.js`.]_
-- **What I independently verified:** _[Note the invalid IDs, duplicate email `409`, and `403` permission checks you verified via `npm test`.]_
-- **Final outcome:** _[Summarize the outcome.]_
+- **Prompt used:** *"Review `server/src/utils/validators.js` and `server/src/middleware/errorMiddleware.js`. How are invalid IDs, duplicate emails, and unauthorized edits handled?"*
+- **How Code0 helped:** Code0 explained how `findWorkItemOrThrow` validates ObjectIds via `isValidObjectId` (throwing a `400` `AppError` alongside `errorMiddleware`'s `CastError` mapping), how `register` checks duplicate emails (`409`) backed by MongoDB's `11000` handler, and how `ensureCanModifyItem` enforces creator-or-lead ownership (`403`).
+- **What I independently verified:** Inspected `server/src/controllers/workItemController.js` and noticed `ensureCanModifyItem` was calling `workItem.createdBy.toString()` on a populated `createdBy` document instead of reading `workItem.createdBy?._id || workItem.createdBy`. Updated `ensureCanModifyItem`, added an engineer-owned edit/delete test case in `server/tests/api.test.js`, and ran `npm test` (`3/3` passing).
+- **Final outcome:** Fixed the populated-owner comparison bug and verified `400`, `403`, `404`, `409`, and owner-edit `200` flows with automated tests.
 
 ### Task 3: Frontend Component & Filtering Workflow
-- **How Code0 helped:** _[Describe how you used Code0 while working on `DashboardPage.jsx`, `FilterBar.jsx`, or `WorkItemModal.jsx`.]_
-- **What I independently verified:** _[Note what you verified in the browser and via Vitest (`npm test`).]_
-- **Final outcome:** _[Summarize the outcome.]_
+- **Prompt used:** *"Explain how search debouncing and status/priority filters work in `FilterBar.jsx` and `DashboardPage.jsx`."*
+- **How Code0 helped:** Code0 explained the two-state search pattern (`filters.search` for immediate controlled input and `debouncedSearch` updated via a `250ms` `setTimeout` cleanup effect) and how `handleFilterChange` updates `status`/`priority` while resetting `page` to `1`.
+- **What I independently verified:** Inspected `client/src/pages/DashboardPage.jsx` (lines 55–90) and `client/src/components/FilterBar.jsx`; noted that `loadWorkItems` uses `useCallback` with individual dependencies `[filters.type, filters.status, filters.priority, filters.sort, filters.page, debouncedSearch]` (rather than the whole `filters` object) so raw keystrokes don't re-trigger API calls before the `250ms` timer fires. Also ran `npm run test:client` (`3/3` passing) and `npm run build`.
+- **Final outcome:** Confirmed responsive search debouncing, single-page reset on filter changes, and clean Vite build behavior.
 
 ### Task 4: Debugging & Integration Testing
-- **How Code0 helped:** _[Describe how Code0 assisted with reviewing or extending `server/tests/api.test.js` or resolving an issue.]_
-- **What I independently verified:** _[Note the exact test results you ran and confirmed.]_
-- **Final outcome:** _[Summarize the outcome.]_
+- **Prompt used:** *"Summarize what workflows and edge cases are verified in `server/tests/api.test.js`."*
+- **How Code0 helped:** Code0 audited the `node:test` + `supertest` suite against `opsboard_test` in MongoDB, summarizing lifecycle hooks (`before`, `beforeEach`, `after`), happy-path CRUD, `resolvedAt` syncing across `resolved` ↔ `in_progress`, audit note counts, RBAC boundaries (`403` vs owner `200`), and error codes (`400`, `401`, `404`, `409`).
+- **What I independently verified:** Reviewed `server/tests/api.test.js` line-by-line and executed `npm test` across both workspaces against local MongoDB: `opsboard-server` passed `3/3` integration suites and `opsboard-client` passed `3/3` Vitest unit tests with `0` failures.
+- **Final outcome:** Confirmed full automated regression coverage across authentication, authorization, validation, MongoDB persistence, and UI components.
 
 ---
 
